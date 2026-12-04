@@ -146,6 +146,45 @@ class TestCreateRelationships:
         mock_activity_log.assert_called_once()
         mock_dump.assert_called_once()
 
+    @patch("src.tools.relation.ActivityLog.execute_and_log_activity")
+    @patch("src.tools.relation.yaml.dump")
+    @patch("src.tools.relation.http_request")
+    @patch("src.tools.relation.validate_connection_security")
+    @patch("src.tools.relation.get_reltio_headers")
+    @patch("src.tools.relation.get_reltio_url")
+    async def test_create_relationships_passes_attributes(self, mock_url, mock_headers, mock_validate, mock_http, mock_dump, mock_activity_log):
+        attributes = {
+            "Status": [{"value": "Active"}],
+            "Role": [{"value": {"Name": [{"value": "Reseller"}]}}],
+        }
+        relations = [dict(self.SAMPLE_RELATIONS[0], attributes=attributes)]
+        mock_url.return_value = "https://reltio.com/relations"
+        mock_headers.return_value = {"Authorization": "Bearer token"}
+        mock_http.return_value = [{"successful": True}]
+        mock_dump.return_value = "yaml_output"
+
+        await create_relationships(relations, tenant_id=self.TENANT_ID)
+
+        payload = mock_http.call_args.kwargs["data"]
+        assert payload[0]["attributes"] == attributes
+
+    @patch("src.tools.relation.ActivityLog.execute_and_log_activity")
+    @patch("src.tools.relation.yaml.dump")
+    @patch("src.tools.relation.http_request")
+    @patch("src.tools.relation.validate_connection_security")
+    @patch("src.tools.relation.get_reltio_headers")
+    @patch("src.tools.relation.get_reltio_url")
+    async def test_create_relationships_without_attributes_omits_key(self, mock_url, mock_headers, mock_validate, mock_http, mock_dump, mock_activity_log):
+        mock_url.return_value = "https://reltio.com/relations"
+        mock_headers.return_value = {"Authorization": "Bearer token"}
+        mock_http.return_value = [{"successful": True}]
+        mock_dump.return_value = "yaml_output"
+
+        await create_relationships(self.SAMPLE_RELATIONS, tenant_id=self.TENANT_ID)
+
+        payload = mock_http.call_args.kwargs["data"]
+        assert "attributes" not in payload[0]
+
     @patch("src.tools.relation.CreateRelationsRequest", side_effect=ValueError("Invalid input"))
     async def test_create_relationships_validation_error(self, mock_request):
         result = await create_relationships([{"invalid": "data"}], tenant_id=self.TENANT_ID)
