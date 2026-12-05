@@ -518,6 +518,10 @@ class RelationModel(BaseModel):
         ...,
         description="End object of the relation"
     )
+    attributes: Optional[Dict[str, Any]] = Field(
+        None,
+        description="Relation attributes in Reltio format, e.g. {'Status': [{'value': 'Active'}]}"
+    )
 
 class CreateRelationsRequest(BaseModel):
     """Model for creating relations"""

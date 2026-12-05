@@ -264,6 +264,10 @@ async def create_relationships(relations: list, options: str = None, tenant_id: 
                         cw_dict["sourceTable"] = cw.sourceTable
                     relation_crosswalks.append(cw_dict)
                 relation_dict["crosswalks"] = relation_crosswalks
+
+            # Pass relation attributes through to the API
+            if relation.attributes:
+                relation_dict["attributes"] = relation.attributes
             
             payload.append(relation_dict)
         
